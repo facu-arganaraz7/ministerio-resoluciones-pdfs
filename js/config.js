@@ -10,8 +10,8 @@ export const ENV = {
 };
 
 export const CONFIG = {
-    SUPABASE_URL: 'https://kcpofuyriqkcpmqwasjx.supabase.co', // AQUI VA LA URL DE SUPABASE
-    SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImtjcG9mdXlyaXFrY3BtcXdhc2p4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk1MTE4OTIsImV4cCI6MjA4NTA4Nzg5Mn0.wEu7OONtjuBdqCzR-miWQcBtfG0kYRaQif_RwsuNbls', // AQUI VA LA KEY ANONIMA DE SUPABASE
+    SUPABASE_URL: 'https://ftejllqhobkctzzbngyx.supabase.co', // AQUI VA LA URL DE SUPABASE
+    SUPABASE_ANON_KEY: 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImZ0ZWpsbHFob2JrY3R6emJuZ3l4Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3Njk1MTI1MjEsImV4cCI6MjA4NTA4ODUyMX0.liMl8GOzfD-WhmKH086ygZ_G_U7gF7WGhYy4gjhQXoY', // AQUI VA LA KEY ANONIMA DE SUPABASE
     STORAGE_BUCKET: 'resoluciones-pdfs',
     DB_NAME: 'ResolucionesDB',
     DB_VERSION: 2,
