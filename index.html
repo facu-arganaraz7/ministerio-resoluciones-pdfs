@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Sistema de Archivo de Resoluciones</title>
+    <link rel="stylesheet" href="./styles.css">
+    <!-- Cargar Supabase desde CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <!-- Scripts modulares -->
+    <script type="module" src="./js/app-refactored.js" defer></script>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="header-content">
+                <h1>Sistema de Archivo de Resoluciones Ministeriales</h1>
+                <div class="auth-status">
+                    <span id="authMessage">Modo Lectura</span>
+                    <button id="btnLogin" class="btn-action">Iniciar Sesión</button>
+                    <button id="btnLogout" class="btn-action" style="display: none;">Cerrar Sesión</button>
+                </div>
+            </div>
+            <span id="statusPill" class="status-pill" style="display: none;">Listo</span>
+        </header>
+
+        <nav class="main-nav">
+            <button class="nav-btn" data-view="cargar">Cargar</button>
+            <button class="nav-btn active" data-view="buscar">Buscar</button>
+        </nav>
+
+        <!-- Vista Cargar -->
+        <section id="vistaCargar" class="view-section">
+            <div class="carga-layout">
+                <div class="form-container">
+                    <h2>Cargar Nueva Resolución</h2>
+    
+                    <form id="formCargar">
+                        <div class="form-group">
+                            <label for="inputPDF">Archivo PDF (opcional)</label>
+                            <input type="file" id="inputPDF" accept="application/pdf">
+                            <small id="pdfFileInfo" style="color: #666; font-size: 0.85em; margin-top: 4px;"></small>
+                        </div>
+    
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="inputSigla">Sigla *</label>
+                                <input type="text" id="inputSigla" placeholder="MED, SE, SGA, SSGA..." required>
+                            </div>
+    
+                            <div class="form-group">
+                                <label for="inputNumero">N° de Resolución *</label>
+                                <input type="text" id="inputNumero" placeholder="123" required>
+                            </div>
+    
+                            <div class="form-group">
+                                <label for="inputAnio">Año *</label>
+                                <input type="number" id="inputAnio" min="2000" max="2100" required>
+                            </div>
+                        </div>
+    
+                        <div class="form-group">
+                            <label for="inputExpediente">N° de Expediente *</label>
+                            <input type="text" id="inputExpediente" placeholder="EXP-2024-001" required>
+                        </div>
+    
+                        <div class="form-group">
+                            <label for="inputTema">Tema *</label>
+                            <input type="text" id="inputTema" placeholder="Descripción breve del tema" required>
+                        </div>
+    
+                        <div class="form-group">
+                            <label for="inputEncargado">Empleado Encargado *</label>
+                            <select id="inputEncargado" required>
+                                <option value="">Seleccionar empleado...</option>
+                                <option value="SOL">SOL</option>
+                                <option value="KARINA">KARINA</option>
+                                <option value="JEFA ANA">JEFA ANA</option>
+                            </select>
+                        </div>
+    
+                        <div class="form-group">
+                            <label for="inputObservacion">Observación</label>
+                            <textarea id="inputObservacion" rows="3" placeholder="Observaciones adicionales (opcional)"></textarea>
+                        </div>
+    
+                        <div class="form-actions">
+                            <button type="submit" class="btn-primary">Guardar</button>
+                            <button type="button" id="btnLimpiar" class="btn-secondary">Limpiar</button>
+                        </div>
+                    </form>
+                </div>
+
+                <div id="previewContainer" class="preview-container" style="display: none;">
+                    <div class="preview-header">
+                        <h3>Vista Previa del PDF</h3>
+                        <button type="button" id="btnCerrarPreview" class="btn-action" style="padding: 2px 8px;">&times;</button>
+                    </div>
+                    <iframe id="pdfPreviewFrame" title="Vista previa PDF"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- Vista Buscar -->
+        <section id="vistaBuscar" class="view-section active">
+            <div class="search-container">
+                <h2>Buscar Resoluciones</h2>
+
+                <div class="filters">
+                    <div class="form-group">
+                        <label for="searchRapida">Búsqueda Rápida</label>
+                        <input type="text" id="searchRapida" placeholder="Buscar en todos los campos...">
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="filterEncargado">Encargado</label>
+                            <select id="filterEncargado">
+                            <option value="">Todos</option>
+                            <option value="SOL">SOL</option>
+                            <option value="KARINA">KARINA</option>
+                            <option value="JEFA ANA">JEFA ANA</option>
+                            </select>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filterSigla">Sigla</label>
+                            <input type="text" id="filterSigla" placeholder="MED, SE...">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="filterNumero">N° Resolución</label>
+                            <input type="text" id="filterNumero" placeholder="123">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filterExpediente">Expediente</label>
+                            <input type="text" id="filterExpediente" placeholder="EXP-2024-001">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filterAnio">Año</label>
+                            <input type="number" id="filterAnio" placeholder="2024">
+                        </div>
+                    </div>
+
+                    <div class="form-row">
+                        <div class="form-group">
+                            <label for="filterFechaDesde">Fecha Desde</label>
+                            <input type="date" id="filterFechaDesde">
+                        </div>
+
+                        <div class="form-group">
+                            <label for="filterFechaHasta">Fecha Hasta</label>
+                            <input type="date" id="filterFechaHasta">
+                        </div>
+
+                        <div class="form-group">
+                            <label>Estado PDF</label>
+                            <div class="btn-group">
+                                <button type="button" id="btnFilterSinPDF" class="btn-filter">Sin PDF</button>
+                                <button type="button" id="btnFilterConPDF" class="btn-filter">Con PDF</button>
+                            </div>
+                            <input type="hidden" id="filterEstadoPDF" value="">
+                        </div>
+                    </div>
+
+                    <div class="filter-actions">
+                        <button id="btnBuscar" class="btn-primary">Buscar</button>
+                        <button id="btnLimpiarFiltros" class="btn-secondary">Limpiar Filtros</button>
+                        <button id="btnBorrarTodo" class="btn-danger">Borrar Todo</button>
+                    </div>
+                </div>
+
+                <div class="results-container">
+                    <div class="results-header">
+                        <h3>Resultados</h3>
+                        <span id="resultCount" class="result-count">0 registros</span>
+                    </div>
+
+                    <div class="table-container">
+                        <table id="tablaResultados">
+                            <thead>
+                                <tr>
+                                    <th>Resolución</th>
+                                    <th>Expediente</th>
+                                    <th>Tema</th>
+                                    <th>Encargado</th>
+                                    <th>Fecha</th>
+                                    <th>Observación</th>
+                                    <th>Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="tablaBody">
+                                <tr>
+                                    <td colspan="8" class="empty-message">No hay registros para mostrar</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                    </div>
+
+                    <!-- Paginación -->
+                    <div class="pagination-container">
+                        <div class="pagination-info">
+                            <span id="paginationInfo">Página 1 de 1 (0 registros)</span>
+                        </div>
+                        <div class="pagination-controls">
+                            <button id="btnPaginaPrimera" class="btn-pagination" title="Primera página">«</button>
+                            <button id="btnPaginaAnterior" class="btn-pagination" title="Página anterior">‹</button>
+                            <span class="page-numbers" id="pageNumbers"></span>
+                            <button id="btnPaginaSiguiente" class="btn-pagination" title="Página siguiente">›</button>
+                            <button id="btnPaginaUltima" class="btn-pagination" title="Última página">»</button>
+                        </div>
+                        <div class="pagination-size">
+                            <label for="selectPageSize">Registros por página:</label>
+                            <select id="selectPageSize">
+                                <option value="10">10</option>
+                                <option value="25">25</option>
+                                <option value="50">50</option>
+                                <option value="100">100</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- Modal Editar -->
+    <dialog id="modalEditar" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Editar Resolución</h3>
+                <button class="modal-close" id="btnCerrarModal">&times;</button>
+            </div>
+            <form id="formEditar">
+                <input type="hidden" id="editId">
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="editSigla">Sigla *</label>
+                        <input type="text" id="editSigla" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editNumero">N° de Resolución *</label>
+                        <input type="text" id="editNumero" required>
+                    </div>
+
+                    <div class="form-group">
+                        <label for="editAnio">Año *</label>
+                        <input type="number" id="editAnio" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="editExpediente">N° de Expediente *</label>
+                    <input type="text" id="editExpediente" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editTema">Tema *</label>
+                    <input type="text" id="editTema" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="editEncargado">Empleado Encargado *</label>
+                    <select id="editEncargado" required>
+                            <option value="SOL">SOL</option>
+                            <option value="KARINA">KARINA</option>
+                            <option value="JEFA ANA">JEFA ANA</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="editObservacion">Observación</label>
+                    <textarea id="editObservacion" rows="3"></textarea>
+                </div>
+
+                <div class="form-group">
+                    <label for="editPDF">Archivo PDF (Opcional)</label>
+                    <input type="file" id="editPDF" accept="application/pdf">
+                    <small id="editPDFStatus" style="display: block; margin-top: 5px; color: #666;"></small>
+                </div>
+
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Guardar Cambios</button>
+                    <button type="button" class="btn-secondary" id="btnCancelarEditar">Cancelar</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- Modal Login -->
+    <dialog id="modalLogin" class="modal" style="max-width: 400px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Iniciar Sesión</h3>
+                <button class="modal-close" id="btnCerrarLogin">&times;</button>
+            </div>
+            <form id="formLogin">
+                <div class="form-group">
+                    <label for="email">Email</label>
+                    <input type="email" id="loginEmail" required placeholder="usuario@ministerio.gob.ar">
+                </div>
+                <div class="form-group">
+                    <label for="password">Contraseña</label>
+                    <input type="password" id="loginPassword" required placeholder="******">
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn-primary">Entrar</button>
+                </div>
+            </form>
+        </div>
+    </dialog>
+
+    <!-- Modal Confirmación Eliminar -->
+    <dialog id="modalConfirmarEliminar" class="modal" style="max-width: 500px;">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>⚠️ Confirmar Eliminación</h3>
+                <button class="modal-close" id="btnCerrarConfirmar">&times;</button>
+            </div>
+            <div style="padding: 30px 28px;">
+                <p style="margin: 0 0 15px 0; font-size: 16px; color: #2c3e50;">¿Está seguro que desea eliminar esta resolución?</p>
+                <p style="margin: 0; color: #e74c3c; font-size: 14px; font-weight: 500;">Esta acción no se puede deshacer.</p>
+            </div>
+            <div class="modal-actions" style="padding: 0 28px 28px 28px;">
+                <button type="button" class="btn-secondary" id="btnCancelarEliminar">Cancelar</button>
+                <button type="button" class="btn-primary" id="btnConfirmarEliminar" style="background-color: #e74c3c;">Sí, Eliminar</button>
+            </div>
+        </div>
+    </dialog>
+</body>
+</html>

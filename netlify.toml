@@ -1,0 +1,70 @@
+# Configuración de Netlify para Sistema de Resoluciones
+# https://docs.netlify.com/configure-builds/file-based-configuration/
+
+[build]
+  # No hay proceso de build (sitio estático)
+  publish = "."
+  command = ""
+
+# Headers de seguridad para producción
+[[headers]]
+  for = "/*"
+  [headers.values]
+    # Prevenir ataques de clickjacking
+    X-Frame-Options = "DENY"
+    
+    # Prevenir MIME type sniffing
+    X-Content-Type-Options = "nosniff"
+    
+    # Política de referrer
+    Referrer-Policy = "strict-origin-when-cross-origin"
+    
+    # Permisos de navegador
+    Permissions-Policy = "camera=(), microphone=(), geolocation=()"
+    
+    # Content Security Policy
+    Content-Security-Policy = """
+      default-src 'self'; 
+      script-src 'self' https://cdn.jsdelivr.net https://mkbqdpeitewvwusvxuyr.supabase.co; 
+      style-src 'self' 'unsafe-inline'; 
+      img-src 'self' data: https:; 
+      font-src 'self' data:; 
+      connect-src 'self' https://mkbqdpeitewvwusvxuyr.supabase.co wss://mkbqdpeitewvwusvxuyr.supabase.co; 
+      frame-src 'self'; 
+      object-src 'none'; 
+      base-uri 'self'; 
+      form-action 'self';
+    """
+    
+    # Cache control
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Headers específicos para archivos JavaScript
+[[headers]]
+  for = "/js/*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+    Content-Type = "application/javascript; charset=utf-8"
+
+# Headers específicos para archivos CSS
+[[headers]]
+  for = "/*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+    Content-Type = "text/css; charset=utf-8"
+
+# Headers específicos para el HTML principal
+[[headers]]
+  for = "/*.html"
+  [headers.values]
+    Cache-Control = "public, max-age=0, must-revalidate"
+
+# Redirecciones (si es necesario)
+# [[redirects]]
+#   from = "/old-path"
+#   to = "/new-path"
+#   status = 301
+
+# Configuración de funciones (si se agregan en el futuro)
+# [functions]
+#   directory = "netlify/functions"
