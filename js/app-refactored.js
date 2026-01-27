@@ -679,33 +679,6 @@ function actualizarStatusPill(estado, mensaje = '') {
     }
 }
 
-function cambiarVista(vista) {
-    if (vista === 'cargar' && !appState.isAuthenticated()) {
-        notify.warning(MENSAJES.ERROR.LOGIN_REQUERIDO);
-        document.getElementById('modalLogin').showModal();
-        return;
-    }
-
-    document.querySelectorAll('.view-section').forEach(s => s.classList.remove('active'));
-    document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
-    
-    document.getElementById(`vista${vista.charAt(0).toUpperCase() + vista.slice(1)}`).classList.add('active');
-    const btnVista = document.querySelector(`[data-view="${vista}"]`);
-    if (btnVista) btnVista.classList.add('active');
-
-    if (vista === 'buscar') {
-        buscarResoluciones();
-    }
-}
-
-function debounce(func, wait) {
-    let timeout;
-    return function(...args) {
-        clearTimeout(timeout);
-        timeout = setTimeout(() => func.apply(this, args), wait);
-    };
-}
-
 // ========================================
 // INICIALIZACIÓN DE LA APP
 // ========================================
