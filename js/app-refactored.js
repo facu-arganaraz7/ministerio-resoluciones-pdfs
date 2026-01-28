@@ -699,6 +699,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         setupEventListeners();
 
         updateAuthUI();
+        buscarResoluciones();
 
     } catch (e) {
         errorHandler.handle(e, MENSAJES.ERROR.SUPABASE_INIT, 'Inicialización');
